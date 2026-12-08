@@ -1910,4 +1910,11 @@ html,body{margin:0;width:100%;padding-top:0;padding-left:0;padding-right:0}
 @media(max-width:850px){#app>.top{height:auto;min-height:72px}#app>.snav{height:auto;min-height:56px;margin-top:0;padding:8px 18px;overflow-x:auto;gap:18px}}
 @media(max-width:560px){#app>.top .logo{height:46px}}
 .rv{animation:none!important;opacity:1!important;transform:none!important}
-#app>.hero2{background-image:linear-gradient(90deg,rgba(1,15,38,.68) 0%,rgba(1,15,38,.35) 45%,rgba(1,15,38,.06) 100%),url(goalkeeper-action.jpg)!important;background-size:cover!important;background-position:center 53%!important;background-repeat:no-repeat!important}</style>
+#app>.hero2{background-image:linear-gradient(90deg,rgba(1,15,38,.68) 0%,rgba(1,15,38,.35) 45%,rgba(1,15,38,.06) 100%),url(goalkeeper-action.jpg)!important;background-size:cover!important;background-position:center 53%!important;background-repeat:no-repeat!important}</style><style id="jl-hero-copy-fix">
+#app>.hero2 h1{font-size:clamp(48px,6.2vw,82px)!important;line-height:.98!important}
+#app>.hero2 h1::before,#app>.hero2 h1::after{content:none!important;display:none!important}
+#app>.hero2 p{font-size:clamp(17px,1.7vw,23px)!important;max-width:520px!important;color:#eef3fb!important}
+#app>.hero2 p::before{content:none!important;display:none!important}
+#app>.hero2 p.hero-kicker{font-size:13px!important;color:#ff8316!important;max-width:none!important}
+@media(max-width:700px){#app>.hero2 h1{font-size:clamp(38px,11vw,58px)!important}#app>.hero2 p:not(.hero-kicker){font-size:16px!important}}
+</style>
