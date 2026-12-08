@@ -1,4 +1,4 @@
-﻿<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Junior League — детская футбольная лига Челябинска: таблицы, расписание, составы"><script src="config.js"></script><style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0}</style></head><body><title>Junior League</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Junior League — детская футбольная лига Челябинска: таблицы, расписание, составы"><script src="config.js"></script><style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0}</style></head><body><title>Junior League</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style id="css">
 @import url('https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,700;1,800&family=Golos+Text:wght@400;500;600&display=swap');
@@ -70,10 +70,17 @@ tbody td{border-bottom:1px solid var(--line)}
 tbody tr:hover td{background:var(--soft)}
 th.team,td.team{text-align:left;white-space:normal;min-width:130px}
 td.team{font-weight:500}
-td.pl{width:44px}
-td.pl span{display:inline-grid;place-items:center;min-width:28px;height:28px;border-radius:50%;font:italic 800 16px var(--display)}
-tr.lead td.pl span{background:var(--accent);color:var(--on-accent)}
-td.pts{font:italic 800 20px var(--display)}
+td.pl{width:52px}
+td.pl span{display:inline-grid;place-items:center;min-width:36px;height:36px;font:italic 800 22px var(--display)}
+tr.lead td.pl span{color:var(--accent)}
+td.pts{font:italic 800 24px var(--display)}
+/* турнирная таблица в постерном стиле */
+.tbl-h{margin-top:14px}
+.tbl-h .lg-y{color:#9DBEEA}
+.stable td{padding:16px 8px;font-size:16px}
+.stable th{padding:12px 8px}
+.stable td.team{font:600 17px var(--body)}
+.stable img.em{width:auto;height:46px;margin-right:14px}
 .tl{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;text-decoration-thickness:2px;transition:text-decoration-color .2s}
 .tl:hover{text-decoration-color:var(--accent)}
 .note{color:var(--muted);font-size:13px;margin-top:12px;max-width:65ch}
@@ -520,9 +527,10 @@ function tableView(L) {
     const lead = r.p > 0 && k.place === 1;
     return '<tr' + rv(lead ? 'lead' : '') + '><td class="pl"><span>' + (r.p ? k.place : '–') + '</span></td>' +
       '<td class="team">' + (te(L, r.team) ? img(te(L, r.team), '').replace('<img ', '<img class="em" ') : '') + teamLink(L, r.team, tn(L, r.team)) + '</td><td>' + r.p + '</td><td>' + r.w + '</td><td>' + r.d + '</td><td>' + r.l + '</td>' +
-      '<td>' + r.gf + '–' + r.ga + '</td><td class="c-gd">' + (r.gd > 0 ? '+' : '') + r.gd + '</td><td class="pts">' + r.pts + '</td></tr>';
+      '<td>' + r.gf + '–' + r.ga + '</td><td class="pts">' + r.pts + '</td></tr>';
   }).join('');
-  let h = (canDl ? '<div class="bar"><button class="btn ghost" data-act="dltable">Скачать таблицу (картинка)</button></div>' : '') + '<div class="tw"><table><thead><tr><th>№</th><th class="team">Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Мячи</th><th class="c-gd">РМ</th><th>О</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
+  let h = '<h2' + rv('sec-h tbl-h') + '>Турнирная таблица <span class="lg-y">' + esc(L.name) + '</span></h2>' +
+    (canDl ? '<div class="bar"><button class="btn ghost" data-act="dltable">Скачать таблицу (картинка)</button></div>' : '') + '<div class="tw"><table class="stable"><thead><tr><th>№</th><th class="team">Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Мячи</th><th>О</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
     '<p class="note">За победу ' + P.w + ', за ничью ' + P.d + ', за поражение ' + P.l + '. При равенстве очков выше команда с лучшей разницей мячей, затем с большим числом забитых. Команды без игр стоят в конце списка.</p>';
   if (canEdit) h += teamPanel(L);
   return h;
