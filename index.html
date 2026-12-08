@@ -1051,7 +1051,7 @@ function homeView() {
   const rk = rankMap(L);
   const rows = topRows.map(r => {
     const k = rk.get(r.team);
-    const badge = te(L, r.team) ? img(te(L, r.team), '').replace('<img ', '<img class="em" ') : '';
+    const badge = te(L, r.team) ? '<span class="jl-emblem">' + img(te(L, r.team), '').replace('<img ', '<img class="em" ') + '</span>' : '';
     return '<tr><td class="jl-place">' + (k.place || '–') + '</td><td class="team jl-team">' + badge + teamLink(L, r.team, tn(L, r.team)) + '</td><td>' + r.p + '</td><td>' + r.w + '</td><td>' + r.d + '</td><td>' + r.l + '</td><td>' + r.gf + '–' + r.ga + '</td><td class="pts">' + r.pts + '</td></tr>';
   }).join('');
   const games = day ? day.games.slice().sort((a, b) => (a.t || '99:99').localeCompare(b.t || '99:99') || (a.f || 99) - (b.f || 99)).slice(0, 5) : [];
@@ -1061,7 +1061,7 @@ function homeView() {
   if (games.length) {
     h += '<div class="jl-game-list">' + games.map(g => {
       const GL = state.leagues.find(x => x.id === g.l) || L;
-      const emblem = name => te(GL, name) ? img(te(GL, name), '').replace('<img ', '<img class="em" ') : '';
+      const emblem = name => te(GL, name) ? '<span class="jl-emblem">' + img(te(GL, name), '').replace('<img ', '<img class="em" ') + '</span>' : '';
       const score = g.hg !== null && g.hg !== undefined && g.ag !== null && g.ag !== undefined ? g.hg + ' : ' + g.ag : '—';
       return '<div class="jl-game"><div class="jl-time">' + esc(g.t || '') + '<small>' + esc((day.fl && day.fl[g.f - 1]) || ('Поле ' + (g.f || ''))) + '</small></div><div class="jl-side">' + emblem(g.h) + teamLink(GL, g.h) + '</div><b class="jl-score">' + score + '</b><div class="jl-side away">' + emblem(g.a) + teamLink(GL, g.a) + '</div></div>';
     }).join('') + '</div><button class="jl-more" data-act="sec" data-id="schedule">Все матчи тура →</button>';
@@ -1923,4 +1923,10 @@ html,body{margin:0;width:100%;padding-top:0;padding-left:0;padding-right:0}
 .jl-table .stable .em{width:40px;height:40px;margin:0}
 .jl-table .stable td.team{white-space:normal}
 @media(max-width:520px){.jl-side .em{width:34px;height:34px;padding:4px}.jl-table .stable .em{width:34px;height:34px;padding:4px}}
+</style><style id="jl-emblem-integrity">
+.jl-emblem{display:inline-grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:50%;background:#0b2147}
+.jl-emblem .em{display:block;width:calc(100% - 10px);height:calc(100% - 10px);margin:0!important;padding:0!important;object-fit:contain!important;object-position:center;background:transparent!important;border-radius:0!important;filter:none!important;box-shadow:none!important}
+.jl-table .stable .jl-emblem{flex-basis:40px;width:40px;height:40px;margin-right:8px}
+.jl-table .stable .jl-emblem .em{width:calc(100% - 10px);height:calc(100% - 10px);margin:0!important;padding:0!important;object-fit:contain!important;object-position:center;background:transparent!important;border-radius:0!important;filter:none!important;box-shadow:none!important}
+@media(max-width:520px){.jl-emblem{flex-basis:34px;width:34px;height:34px}.jl-table .stable .jl-emblem{flex-basis:34px;width:34px;height:34px}.jl-emblem .em,.jl-table .stable .jl-emblem .em{width:calc(100% - 8px);height:calc(100% - 8px)}}
 </style>
