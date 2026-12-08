@@ -1044,27 +1044,36 @@ const bottomHtml = () => sponsorsHtml() + contactsHtml();
 
 function homeView() {
   const nd = nextDay();
-  const nGames = nd ? state.schedule.filter(x => x.date === nd.date).reduce((s, x) => s + x.games.length, 0) : 0;
-  let h = '<section' + rv('hero2') + '><h1>Детская футбольная лига <em>Челябинска</em></h1><p>Не просто игры, а шоу на каждом туре. Результаты, расписание, составы и фото, всё в одном месте.</p><a class="cta" href="' + esc(applyUrl()) + '" target="_blank" rel="noopener noreferrer">Заявить команду</a></section>' +
-    '<div class="stats4">' + leagueStats().map(x => '<div' + rv() + '><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join('') + '</div>';
-  h += '<div class="hcards">';
-  if (nd) h += '<button' + rv('hc') + ' data-act="sec" data-id="schedule"><span class="k">Ближайший тур</span><b>' + esc(dayTitle(nd.date)) + '</b><span>' + nGames + ' ' + pl(nGames, 'игра', 'игры', 'игр') + (state.schedule.filter(x => x.date === nd.date).length > 1 ? ' · 3 лиги' : (nd.note ? ' · ' + esc(nd.note) : '')) + '</span></button>';
-  h += state.leagues.map(l => '<button' + rv('hc') + ' data-act="league" data-id="' + l.id + '"><span class="k">Лига</span><b>' + esc(l.name) + '</b><span>' + l.teams.length + ' ' + pl(l.teams.length, 'команда', 'команды', 'команд') + '</span></button>').join('') + '</div>';
-  h += starsSection();
-  h += '<h2' + rv('sec-h') + '>Новости</h2>';
-  if (canEdit) {
-    h += ui.artForm ? artForm() : '<div class="bar" style="margin-top:12px"><button class="btn ghost" data-act="addarticle">Написать статью</button></div>';
-  }
+  const latest = state.schedule.slice().sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+  const day = nd || latest;
+  const L = cur();
+  const topRows = standings(L).slice(0, 6);
+  const rk = rankMap(L);
+  const rows = topRows.map(r => {
+    const k = rk.get(r.team);
+    const badge = te(L, r.team) ? img(te(L, r.team), '').replace('<img ', '<img class="em" ') : '';
+    return '<tr><td class="jl-place">' + (k.place || '–') + '</td><td class="team jl-team">' + badge + teamLink(L, r.team, tn(L, r.team)) + '</td><td>' + r.p + '</td><td>' + r.w + '</td><td>' + r.d + '</td><td>' + r.l + '</td><td>' + r.gf + '–' + r.ga + '</td><td class="pts">' + r.pts + '</td></tr>';
+  }).join('');
+  const games = day ? day.games.slice().sort((a, b) => (a.t || '99:99').localeCompare(b.t || '99:99') || (a.f || 99) - (b.f || 99)).slice(0, 5) : [];
+  let h = '<section' + rv('hero2') + '><p class="hero-kicker">ДЕТСКАЯ ФУТБОЛЬНАЯ ЛИГА · ЧЕЛЯБИНСК</p><h1>Твой тур.<em>Твоя история.</em></h1><p>Матчи, эмоции и команда — всё самое важное в одном месте.</p><div class="hero-actions"><a class="cta" href="' + esc(applyUrl()) + '" target="_blank" rel="noopener noreferrer">Расписание тура</a><a class="hero-secondary" href="#home-dashboard">Смотреть таблицы</a></div></section>';
+  h += '<div class="home-dashboard" id="home-dashboard"><div class="jl-leagues">' + state.leagues.map(l => '<button class="jl-league' + (l.id === L.id ? ' active' : '') + '" data-act="league" data-id="' + l.id + '">Лига ' + esc(l.name) + '<small>' + l.teams.length + ' команд</small></button>').join('') + '<span class="jl-league-rule"></span></div>';
+  h += '<div class="jl-grid"><section class="jl-card jl-fixtures"><div class="jl-card-head"><h2>' + (nd ? 'Ближайший тур' : 'Последний тур') + '</h2><span class="jl-date">' + (day ? esc(dayTitle(day.date)) : 'Расписание скоро появится') + '</span></div>';
+  if (games.length) {
+    h += '<div class="jl-game-list">' + games.map(g => {
+      const GL = state.leagues.find(x => x.id === g.l) || L;
+      const emblem = name => te(GL, name) ? img(te(GL, name), '').replace('<img ', '<img class="em" ') : '';
+      const score = g.hg !== null && g.hg !== undefined && g.ag !== null && g.ag !== undefined ? g.hg + ' : ' + g.ag : '—';
+      return '<div class="jl-game"><div class="jl-time">' + esc(g.t || '') + '<small>' + esc((day.fl && day.fl[g.f - 1]) || ('Поле ' + (g.f || ''))) + '</small></div><div class="jl-side">' + emblem(g.h) + teamLink(GL, g.h) + '</div><b class="jl-score">' + score + '</b><div class="jl-side away">' + emblem(g.a) + teamLink(GL, g.a) + '</div></div>';
+    }).join('') + '</div><button class="jl-more" data-act="sec" data-id="schedule">Все матчи тура →</button>';
+  } else h += '<p class="jl-empty">Расписание тура скоро появится.</p>';
+  h += '</section><section class="jl-card jl-table"><div class="jl-card-head"><h2>Таблица лиги ' + esc(L.name) + '</h2><button class="jl-more" data-act="sec" data-id="league">Полная таблица →</button></div><div class="jl-table-wrap"><table class="stable"><thead><tr><th>#</th><th class="team">Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Мячи</th><th>О</th></tr></thead><tbody>' + rows + '</tbody></table></div></section></div></div>';
+  h += '<h2' + rv('sec-h') + '>Новости и фотоистории</h2>';
+  if (canEdit) h += ui.artForm ? artForm() : '<div class="bar" style="margin-top:12px"><button class="btn ghost" data-act="addarticle">Написать статью</button></div>';
   const arts = artSorted();
-  if (!arts.length && !ui.artForm) return h + '<p class="empty">Скоро здесь появятся новости лиги.</p>' + howHtml() + bottomHtml();
-  h += '<div class="news">' + arts.map(a => {
-    const ex = a.text.replace(/\s+/g, ' ').trim();
-    return '<div><button' + rv('art') + ' data-act="art" data-id="' + esc(a.id) + '"><div class="ai">' + (a.photo ? img(a.photo, a.title) : embSvg('emb')) + '</div><div class="ab"><time>' + esc(artDate(a.date)) + '</time><h3>' + esc(a.title) + '</h3><p>' + esc(ex.length > 130 ? ex.slice(0, 130).trim() + '…' : ex) + '</p></div></button>' +
-      (canEdit ? '<div class="bar" style="margin:6px 0 0"><button class="lnk" data-act="editarticle" data-id="' + esc(a.id) + '">Изменить</button><button class="rm" data-act="delarticle" data-id="' + esc(a.id) + '">' + (ui.confirm === 'a:' + a.id ? 'Точно удалить?' : 'Удалить') + '</button></div>' : '') + '</div>';
-  }).join('') + '</div>';
+  if (!arts.length && !ui.artForm) h += '<div class="news"><a class="art tour-feature" href="https://vk.ru/album-242276887_311390229" target="_blank" rel="noopener noreferrer"><div class="ai"><img src="goalkeeper-action.jpg" alt="Игровой момент пятого тура у ворот"></div><div class="ab"><time>5 ТУР · ФОТОРЕПОРТАЖ</time><h3>Моменты, которые остаются с нами</h3><p>Кадры игрового дня, эмоции команд и самые яркие эпизоды пятого тура.</p><span class="tour-link">Открыть альбом →</span></div></a></div>';
+  else h += '<div class="news">' + arts.map(a => '<div><button' + rv('art') + ' data-act="art" data-id="' + esc(a.id) + '"><div class="ai">' + (a.photo ? img(a.photo, a.title) : embSvg('emb')) + '</div><div class="ab"><time>' + esc(artDate(a.date)) + '</time><h3>' + esc(a.title) + '</h3><p>' + esc(a.text.replace(/\s+/g, ' ').trim().slice(0, 130)) + '</p></div></button></div>').join('') + '</div>';
   return h + howHtml() + bottomHtml();
-}
-function articleHtml() {
+}function articleHtml() {
   const a = ui.art && state.articles.find(x => x.id === ui.art);
   if (!a) return '';
   return '<div class="modal fresh" data-act="closebd"><div class="sheet lbs" role="dialog" aria-modal="true" aria-label="Статья"><button class="x" id="mclose" data-act="closemodal" aria-label="Закрыть">×</button><div class="artb">' +
@@ -1873,3 +1882,32 @@ async function pullSheet() {
 <style id="jl-hero-photo-fix">#app>.hero2{position:relative}#app>.hero2::before{content:"";position:absolute;inset:0;z-index:0;background-image:linear-gradient(90deg,rgba(1,15,38,.96) 0%,rgba(1,15,38,.82) 38%,rgba(1,15,38,.18) 100%),url(https://juniorleague74.ru/goalkeeper-action.jpg);background-position:center,center 53%;background-size:cover;background-repeat:no-repeat}#app>.hero2>*{position:relative;z-index:1}</style>
 
 <style id="jl-hero-photo-final">#app>.hero2::before{display:none!important}#app>.hero2{background-image:linear-gradient(90deg,rgba(1,15,38,.78) 0%,rgba(1,15,38,.48) 45%,rgba(1,15,38,.08) 100%),url(https://juniorleague74.ru/goalkeeper-action.jpg)!important;background-size:cover!important;background-position:center 53%!important;background-repeat:no-repeat!important}</style>
+<style id="jl-approved-layout">/* Agreed Junior League homepage layout */
+body{background:#0b2b4d;color:#fff}
+#app.wrap{max-width:none;padding:0;background:#0b2b4d}
+.top{height:94px;min-height:94px;padding:0 clamp(20px,4vw,60px);background:#fff;color:#061a36;border:0;display:flex;align-items:center;position:relative;z-index:3}
+.snav{height:94px;margin-top:-94px;padding:0 clamp(20px,4vw,60px) 0 300px;background:#fff;color:#061a36;border:0;display:flex;align-items:center;gap:clamp(16px,3vw,48px);position:relative;z-index:4}
+.sn{color:#061a36;font-weight:850;font-size:15px}.sn[aria-current="true"]{color:#061a36;border-bottom:3px solid #ff7900}.next{margin-left:auto}
+#app>.hero2{margin:0;min-height:clamp(430px,44vw,500px);padding:clamp(44px,6vw,78px) clamp(24px,4.3vw,66px);border:0;border-radius:0;background:linear-gradient(90deg,rgba(1,15,38,.88) 0%,rgba(1,15,38,.52) 46%,rgba(1,15,38,.08) 100%),url('goalkeeper-action.jpg') center 53%/cover no-repeat;box-shadow:none}
+.hero-kicker{color:#ff8316!important;font-size:13px!important;font-weight:900;letter-spacing:.11em;text-transform:uppercase}
+#app>.hero2 h1{max-width:620px;font-size:clamp(48px,6.2vw,82px);line-height:.98;text-transform:uppercase;font-style:italic}
+#app>.hero2 h1 em{display:block;color:#ff8316;font-style:italic}
+#app>.hero2 p:not(.hero-kicker){max-width:520px;margin:18px 0 24px;font-size:clamp(17px,1.7vw,23px)}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap}.hero-actions .cta{min-width:220px;text-align:center;text-transform:uppercase;background:#ff7900;color:white}.hero-secondary{display:inline-flex;align-items:center;justify-content:center;min-width:240px;padding:14px 22px;border:1px solid #fff;border-radius:10px;color:#fff;font-weight:850;text-transform:uppercase;text-decoration:none}
+.home-dashboard{padding:24px clamp(18px,4.3vw,64px) 34px;background:#0b2b4d}
+.jl-leagues{display:flex;gap:10px;align-items:center;margin-bottom:22px}.jl-league{min-width:190px;padding:13px 18px;border:1px solid #ffffff88;border-radius:10px;background:transparent;color:#fff;font-size:15px;font-weight:850;text-transform:uppercase}.jl-league small{margin-left:8px;color:#b9c9dd;font-size:12px;text-transform:none}.jl-league.active{background:#ff7900;border-color:#ff7900;color:#fff}.jl-league.active small{color:#fff}.jl-league-rule{height:1px;flex:1;background:#ffffff55;margin-left:12px}
+.jl-grid{display:grid;grid-template-columns:1.08fr 1fr;gap:24px}.jl-card{min-width:0;padding:18px 20px 20px;border-radius:12px;background:#fff;color:#091e3c;box-shadow:0 12px 30px #0002}.jl-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.jl-card h2{margin:0;color:#091e3c;font-size:24px}.jl-date{padding:9px 14px;border-radius:8px;background:#f0f2f5;color:#465267;font-size:14px}.jl-game{display:grid;grid-template-columns:70px minmax(0,1fr) 56px minmax(0,1fr);align-items:center;gap:10px;min-height:72px;border-top:1px solid #d6dbe2}.jl-time{color:#3a4659;font-size:14px}.jl-time small{display:block;margin-top:3px;color:#7a8492;font-size:11px}.jl-side{display:flex;align-items:center;gap:9px;min-width:0}.jl-side .em{width:42px;height:42px;object-fit:contain;flex:0 0 42px}.jl-side .tl{color:#091e3c;font-size:16px;font-weight:850;text-align:left}.jl-score{text-align:center;font-size:18px}.jl-more{padding:0;border:0;background:none;color:#f07800;font-size:14px;font-weight:850;text-transform:uppercase;white-space:nowrap;cursor:pointer}.jl-empty{padding:25px 0;color:#687386}.jl-table-wrap{overflow:auto}.jl-table .stable{width:100%;border-collapse:collapse;font-size:14px}.jl-table .stable th{padding:10px 6px;background:#f0f2f5;color:#344054;text-align:center}.jl-table .stable th.team{text-align:left}.jl-table .stable td{padding:7px 6px;border-bottom:1px solid #e2e5e9;text-align:center;white-space:nowrap}.jl-table .stable td.team{text-align:left}.jl-team{display:flex;align-items:center;gap:8px}.jl-table .stable .em{width:32px;height:32px;object-fit:contain}.jl-table .stable .tl{color:#091e3c;font-weight:750}.jl-place{font-weight:850}.jl-table .stable .pts{font-weight:900;color:#091e3c}
+@media(max-width:850px){.top{height:auto;min-height:72px}.snav{height:auto;min-height:56px;margin-top:0;padding:8px 18px;overflow:auto;gap:18px}.jl-grid{grid-template-columns:1fr}.jl-leagues{overflow-x:auto}.jl-league{flex:0 0 auto}.jl-league-rule{display:none}}
+@media(max-width:520px){#app>.hero2{min-height:470px;padding:36px 22px}.hero-actions{display:grid}.hero-actions .cta,.hero-secondary{width:100%;min-width:0}.jl-card{padding:15px 12px}.jl-card h2{font-size:20px}.jl-date{font-size:12px}.jl-game{grid-template-columns:52px minmax(0,1fr) 42px minmax(0,1fr);gap:5px}.jl-side .em{width:30px;height:30px;flex-basis:30px}.jl-side .tl{font-size:12px}.jl-time{font-size:12px}.jl-table .stable{font-size:11px}.jl-table .stable .em{width:24px;height:24px}}
+html,body{margin:0;width:100%;padding-top:0;padding-left:0;padding-right:0}
+#app.wrap{width:100%;max-width:none;margin:0;padding:0;overflow-x:hidden}
+#app>.top{--logo-nv:#011D42;--logo-wh:#fff;height:94px;min-height:94px;padding:0 clamp(20px,4vw,60px);background:#fff;color:#011D42;border:0;display:flex;align-items:center;position:relative;z-index:3}
+#app>.top .logo{height:56px;width:auto}
+#app>.snav{--ink:#011D42;--muted:#43536c;--line:#d8dee8;height:94px;margin-top:-94px;padding:0 clamp(20px,4vw,60px) 0 300px;background:#fff;color:#011D42;border:0;display:flex;align-items:center;gap:clamp(16px,3vw,48px);position:relative;z-index:4}
+#app>.snav .sn{color:#011D42;font-weight:850;font-size:15px}
+#app>.snav .sn[aria-current="true"]{color:#011D42;border-bottom:3px solid #ff7900}
+#app>.snav .next{margin-left:auto}
+@media(max-width:850px){#app>.top{height:auto;min-height:72px}#app>.snav{height:auto;min-height:56px;margin-top:0;padding:8px 18px;overflow-x:auto;gap:18px}}
+@media(max-width:560px){#app>.top .logo{height:46px}}
+.rv{animation:none!important;opacity:1!important;transform:none!important}
+#app>.hero2{background-image:linear-gradient(90deg,rgba(1,15,38,.68) 0%,rgba(1,15,38,.35) 45%,rgba(1,15,38,.06) 100%),url(goalkeeper-action.jpg)!important;background-size:cover!important;background-position:center 53%!important;background-repeat:no-repeat!important}</style>
