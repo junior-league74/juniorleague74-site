@@ -1933,3 +1933,32 @@ html,body{margin:0;width:100%;padding-top:0;padding-left:0;padding-right:0}
 <style id="jl-row-hover-contrast">.jl-table .stable tbody tr:hover>td,.jl-table .stable tbody tr:focus-within>td{background:#fff!important;color:#091e3c!important}.jl-table .stable tbody tr:hover .tl,.jl-table .stable tbody tr:focus-within .tl{color:#091e3c!important}</style>
 
 <style id="jl-chess-page-design">.tw:has(.chess){width:min(100%,1280px);margin:26px auto 0;padding:16px;background:linear-gradient(145deg,#102f52,#0a2242);border:1px solid #ffffff20;border-radius:16px;box-shadow:0 18px 48px #0004;overflow:auto}.chess{min-width:1180px}.chess th{background:#102f52;color:#c2d0e3;padding:13px 6px}.chess td.rh{min-width:230px;padding:8px 12px!important;background:#061a36!important;color:#fff}.chess td.rh b{color:#ff9b43!important}.chess .jl-chess-emblem{width:34px;height:34px;object-fit:contain;flex:0 0 34px;border-radius:50%;background:#102f52;padding:3px}.chess tbody tr:hover td{background:#15375e}.chess tbody tr:hover td.rh{background:#0b2147!important}@media(max-width:700px){.tw:has(.chess){padding:8px;border-radius:12px}.chess{min-width:1050px}}</style><script id="jl-chess-emblems">(()=>{const add=()=>{try{const d=JSON.parse(document.querySelector('#league-data').textContent),L=d.leagues.find(x=>x.id===location.hash.match(/l\d+/)?.[0])||d.leagues[0];document.querySelectorAll('.chess td.rh').forEach(r=>{if(r.querySelector('.jl-chess-emblem'))return;const n=(r.childNodes[1]?.textContent||'').trim(),src=L.info?.[n]?.emblem;if(!src)return;const i=document.createElement('img');i.className='jl-chess-emblem';i.src=src;i.alt='Эмблема '+n;r.insertBefore(i,r.childNodes[1]||null)})}catch(e){}};new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add()})();</script>
+
+  <style id="jl-chess-world-class">
+
+/* A compact, polished match matrix */
+.tw:has(.chess){width:min(1160px,calc(100% - 36px));margin:28px auto 0;padding:16px;background:linear-gradient(145deg,#102d50 0%,#091d38 100%);border:1px solid rgba(255,255,255,.12);border-radius:18px;box-shadow:0 20px 52px rgba(0,0,0,.32);overflow:auto;scrollbar-color:#49617e #0a1e39;scrollbar-width:thin}
+.tw:has(.chess) .chess{width:100%;min-width:1040px;table-layout:fixed;border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
+.chess thead th{height:46px;padding:10px 5px;background:#102d50;color:#9eb2cc;border:0;border-bottom:1px solid rgba(255,255,255,.16);font-size:11px;font-weight:800;letter-spacing:.08em;text-align:center}
+.chess thead th.team,.chess tbody td.rh{width:240px;min-width:240px;max-width:240px}
+.chess thead th.team{text-align:left;padding-left:18px}
+.chess tbody tr{transition:background .18s ease}
+.chess tbody td{height:52px;padding:5px 4px;border:0;border-bottom:1px solid rgba(255,255,255,.075);background:transparent;text-align:center;vertical-align:middle}
+.chess tbody tr:nth-child(even) td{background:rgba(255,255,255,.018)}
+.chess tbody tr:hover td{background:rgba(255,255,255,.065)}
+.chess tbody td.rh{position:sticky;left:0;z-index:2;display:flex;align-items:center;gap:10px;height:52px;padding:6px 12px!important;background:#0b203c!important;color:#f5f8fc;font-size:13px;font-weight:750;line-height:1.2;text-align:left;white-space:nowrap;box-shadow:10px 0 16px rgba(0,0,0,.12)}
+.chess tbody tr:nth-child(even) td.rh{background:#0d2442!important}
+.chess tbody tr:hover td.rh{background:#153455!important}
+.chess td.rh b{display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;margin:0!important;border-radius:7px;background:rgba(255,131,2,.14);color:#ff9b43!important;font:800 12px/1 var(--body)}
+.chess .jl-chess-emblem{display:block;flex:0 0 32px;width:32px;height:32px;object-fit:contain!important;object-position:center;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;filter:none!important;box-shadow:none!important}
+.chess td .g{display:block;min-width:42px;margin:2px auto;padding:4px 3px;border:1px solid transparent;border-radius:7px;font:700 12px/1.1 var(--body);font-variant-numeric:tabular-nums;transition:transform .16s ease,filter .16s ease}
+.chess td .g:hover{transform:translateY(-1px);filter:brightness(1.15)}
+.chess td .g.w{background:#103d32;color:#72e0af;border-color:rgba(114,224,175,.12)}
+.chess td .g.d,.chess td .g.n{background:#1b3150;color:#bdcbe0;border-color:rgba(189,203,224,.08)}
+.chess td .g.l{background:#43282e;color:#ffa099;border-color:rgba(255,160,153,.1)}
+.chess td.self{background:repeating-linear-gradient(135deg,#102d50 0 7px,#0b203c 7px 14px)!important}
+.chess td.pts{color:#fff;font:italic 800 21px/1 var(--display);}
+.tw:has(.chess)+.note{width:min(1128px,calc(100% - 52px));margin:12px auto 30px;color:#9eb2cc}
+@media(max-width:700px){.tw:has(.chess){width:calc(100% - 24px);margin-top:20px;padding:8px;border-radius:14px}.tw:has(.chess) .chess{min-width:1010px}.chess thead th.team,.chess tbody td.rh{width:218px;min-width:218px;max-width:218px}.chess tbody td.rh{gap:8px}.chess .jl-chess-emblem{flex-basis:28px;width:28px;height:28px}.chess tbody td{height:48px}.chess tbody td.rh{height:48px}}
+@media(prefers-reduced-motion:reduce){.chess tbody tr,.chess td .g{transition:none}}
+</style>
